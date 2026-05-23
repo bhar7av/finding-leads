@@ -7,7 +7,7 @@
   "scripts": {
     "server": "node server.js",
     "client": "vite",
-    "build": "vite build",
+    "build": "vite build && npx puppeteer browsers install chrome",
     "preview": "vite preview",
     "dev": "concurrently \"npm run server\" \"npm run client\""
   },
