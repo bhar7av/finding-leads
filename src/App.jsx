@@ -6,6 +6,8 @@ import {
   X, Search, Mail, ExternalLink, ShieldCheck
 } from 'lucide-react';
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
+
 export default function App() {
   // Tabs & Views
   const [activeTab, setActiveTab] = useState('leads'); // 'leads' | 'settings'
@@ -77,7 +79,7 @@ export default function App() {
 
   const fetchLeads = async () => {
     try {
-      const res = await fetch('/api/leads');
+      const res = await fetch(`${API_BASE}/api/leads`);
       if (res.ok) {
         const data = await res.json();
         setLeads(data);
@@ -110,7 +112,7 @@ export default function App() {
 
   const fetchSettings = async () => {
     try {
-      const res = await fetch('/api/settings');
+      const res = await fetch(`${API_BASE}/api/settings`);
       if (res.ok) {
         const data = await res.json();
         setSettings(data);
@@ -124,7 +126,7 @@ export default function App() {
     e.preventDefault();
     setSaveStatus('saving');
     try {
-      const res = await fetch('/api/settings', {
+      const res = await fetch(`${API_BASE}/api/settings`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(settings)
@@ -152,7 +154,7 @@ export default function App() {
     ]);
 
     // Open Server-Sent Events stream
-    const eventSource = new EventSource(`/api/scrape?query=${encodeURIComponent(`${query} in ${location}`)}&limit=${limit}`);
+    const eventSource = new EventSource(`${API_BASE}/api/scrape?query=${encodeURIComponent(`${query} in ${location}`)}&limit=${limit}`);
 
     eventSource.onmessage = (event) => {
       const data = JSON.parse(event.data);
@@ -185,7 +187,7 @@ export default function App() {
   const generatePitch = async (leadId) => {
     setGeneratingAi(true);
     try {
-      const res = await fetch('/api/generate-email', {
+      const res = await fetch(`${API_BASE}/api/generate-email`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
@@ -219,7 +221,7 @@ export default function App() {
     }
     setSendingEmail(true);
     try {
-      const res = await fetch('/api/send-email', {
+      const res = await fetch(`${API_BASE}/api/send-email`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -275,7 +277,7 @@ export default function App() {
   const updateLeadDetails = async () => {
     if (!selectedLead) return;
     try {
-      const res = await fetch(`/api/leads/${selectedLead.id}`, {
+      const res = await fetch(`${API_BASE}/api/leads/${selectedLead.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
@@ -302,7 +304,7 @@ export default function App() {
 
   const updateLeadStatus = async (leadId, newStatus) => {
     try {
-      const res = await fetch(`/api/leads/${leadId}`, {
+      const res = await fetch(`${API_BASE}/api/leads/${leadId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
@@ -322,7 +324,7 @@ export default function App() {
   const deleteLead = async (leadId) => {
     if (!confirm('Are you sure you want to remove this lead?')) return;
     try {
-      const res = await fetch(`/api/leads/${leadId}`, { method: 'DELETE' });
+      const res = await fetch(`${API_BASE}/api/leads/${leadId}`, { method: 'DELETE' });
       if (res.ok) {
         setLeads(prev => prev.filter(l => l.id !== leadId));
         if (selectedLead && selectedLead.id === leadId) {
